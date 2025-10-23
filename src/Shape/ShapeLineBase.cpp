@@ -1,4 +1,12 @@
-﻿#include <qpainter.h>
+﻿/**
+ * @file ShapeLineBase.cpp
+ * @brief 线条基类实现文件
+ *
+ * 实现线条基类的绘制、交互控制和路径管理逻辑。
+ * 提供线条创建、拖拽调整、笔触样式控制等核心功能。
+ */
+
+#include <qpainter.h>
 #include <QTransform>
 #include <numbers>
 
@@ -7,7 +15,6 @@
 #include "../Tool/ToolSub.h"
 #include "../Win/WinBase.h"
 #include "../Win/Canvas.h"
-
 
 ShapeLineBase::ShapeLineBase(QObject* parent) : ShapeBase(parent)
 {
@@ -23,6 +30,12 @@ ShapeLineBase::~ShapeLineBase()
 {
 }
 
+/**
+ * @brief 绘制控制点
+ * @param painter Qt绘图对象
+ *
+ * 绘制线条的起点和终点控制点矩形。
+ */
 void ShapeLineBase::paintDragger(QPainter* painter)
 {
     if (state != ShapeState::ready) return;
@@ -34,9 +47,17 @@ void ShapeLineBase::paintDragger(QPainter* painter)
     painter->drawRect(draggers[0]);
     painter->drawRect(draggers[1]);
 }
+
+/**
+ * @brief 处理鼠标移动事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 检测鼠标悬停在控制点或线条上，更新光标样式。
+ */
 bool ShapeLineBase::mouseMove(QMouseEvent* event)
 {
-    if (state != ShapeState::ready) return false; //!isStraight || 
+    if (state != ShapeState::ready) return false; //!isStraight ||
     auto pos = event->pos();
     hoverDraggerIndex = -1;
     if (draggers[0].contains(pos)) {
@@ -58,6 +79,14 @@ bool ShapeLineBase::mouseMove(QMouseEvent* event)
         return false;
     }
 }
+
+/**
+ * @brief 处理鼠标按下事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 开始创建线条或进入调整模式，记录起始位置。
+ */
 bool ShapeLineBase::mousePress(QMouseEvent* event)
 {
     if (state == ShapeState::temp) {
@@ -81,6 +110,14 @@ bool ShapeLineBase::mousePress(QMouseEvent* event)
     }
     return false;
 }
+
+/**
+ * @brief 处理鼠标释放事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 完成线条创建或调整，更新控制点和描边路径。
+ */
 bool ShapeLineBase::mouseRelease(QMouseEvent* event)
 {
     if (state < ShapeState::sizing0) return false;
@@ -115,6 +152,13 @@ bool ShapeLineBase::mouseRelease(QMouseEvent* event)
     win->canvas->setHoverShape(this);
     return true;
 }
+
+/**
+ * @brief 处理鼠标拖拽事件
+ * @param event 鼠标事件对象
+ *
+ * 根据当前状态实时更新线条路径，支持直线和自由曲线模式。
+ */
 void ShapeLineBase::mouseDrag(QMouseEvent* event)
 {
     if (state == ShapeState::ready) return;

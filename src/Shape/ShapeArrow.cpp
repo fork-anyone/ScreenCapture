@@ -1,4 +1,12 @@
-﻿#include <qpainter.h>
+﻿/**
+ * @file ShapeArrow.cpp
+ * @brief 箭头图形实现文件
+ *
+ * 实现箭头图形的绘制、交互控制和形状计算逻辑。
+ * 提供箭头创建、拖拽调整、方向计算等核心功能。
+ */
+
+#include <qpainter.h>
 #include <QTransform>
 
 #include "ShapeArrow.h"
@@ -19,6 +27,12 @@ ShapeArrow::~ShapeArrow()
 {
 }
 
+/**
+ * @brief 重置控制点
+ *
+ * 根据当前箭头形状重新计算和设置控制点位置。
+ * 控制点位于起点和终点，用于调整箭头方向和长度。
+ */
 void ShapeArrow::resetDragger()
 {
     prepareDraggers(2);
@@ -27,6 +41,12 @@ void ShapeArrow::resetDragger()
     draggers[1].setRect(shape[3].x() - half, shape[3].y() - half, draggerSize, draggerSize);
 }
 
+/**
+ * @brief 重置箭头形状
+ *
+ * 根据起点和终点重新计算箭头路径，包括直线段和箭头头部三角形。
+ * 通过几何计算确定箭头大小和方向。
+ */
 void ShapeArrow::resetShape()
 {
     QLineF line(startPos, endPos);
@@ -48,6 +68,12 @@ void ShapeArrow::resetShape()
     shape = transform.map(shape);
 }
 
+/**
+ * @brief 绘制箭头
+ * @param painter Qt绘图对象
+ *
+ * 根据填充模式绘制箭头，支持填充和边框两种样式。
+ */
 void ShapeArrow::paint(QPainter* painter)
 {
     if (isFill) {
@@ -60,6 +86,13 @@ void ShapeArrow::paint(QPainter* painter)
     }
     painter->drawPolygon(shape);
 }
+
+/**
+ * @brief 绘制控制点
+ * @param painter Qt绘图对象
+ *
+ * 在编辑模式下绘制起点和终点的控制点矩形。
+ */
 void ShapeArrow::paintDragger(QPainter* painter)
 {
     if (state != ShapeState::ready) return;
@@ -68,6 +101,14 @@ void ShapeArrow::paintDragger(QPainter* painter)
     painter->drawRect(draggers[0]);
     painter->drawRect(draggers[1]);
 }
+
+/**
+ * @brief 处理鼠标移动事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 检测悬停在控制点或箭头本体上，更新光标样式。
+ */
 bool ShapeArrow::mouseMove(QMouseEvent* event)
 {
     if (state != ShapeState::ready) return false;
@@ -92,6 +133,14 @@ bool ShapeArrow::mouseMove(QMouseEvent* event)
         return false;
     }
 }
+
+/**
+ * @brief 处理鼠标按下事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 开始创建箭头或进入调整模式，记录起始位置。
+ */
 bool ShapeArrow::mousePress(QMouseEvent* event)
 {
     if (state == ShapeState::temp) {
@@ -110,6 +159,14 @@ bool ShapeArrow::mousePress(QMouseEvent* event)
     }
     return false;
 }
+
+/**
+ * @brief 处理鼠标释放事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 完成箭头创建或调整，更新控制点并重置状态。
+ */
 bool ShapeArrow::mouseRelease(QMouseEvent* event)
 {
     if (shape.isEmpty()) { //鼠标按下，没有拖拽，随即释放
@@ -124,6 +181,13 @@ bool ShapeArrow::mouseRelease(QMouseEvent* event)
     }
     return false;
 }
+
+/**
+ * @brief 处理鼠标拖拽事件
+ * @param event 鼠标事件对象
+ *
+ * 根据当前状态实时更新箭头起点、终点或整体位置。
+ */
 void ShapeArrow::mouseDrag(QMouseEvent* event)
 {
     if (state == ShapeState::ready) return;
@@ -143,14 +207,6 @@ void ShapeArrow::mouseDrag(QMouseEvent* event)
         endPos = shape[3];
         pressPos = pos;
     }
-    //if (event->modifiers() & Qt::ShiftModifier) {
-    //    if (shape.width() > shape.height()) {
-    //        shape.setHeight(shape.width());
-    //    }
-    //    else {
-    //        shape.setWidth(shape.height());
-    //    }
-    //}
     auto win = (WinBase*)parent();
     win->update();
 }

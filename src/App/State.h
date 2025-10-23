@@ -1,18 +1,32 @@
+/**
+ * @file State.h
+ * @brief 应用程序状态枚举定义
+ *
+ * 定义应用程序所有可能的工作状态，用于状态机模式的状态切换。
+ * 状态涵盖截图、标注、工具选择等各个阶段。
+ */
+
 #pragma once
 
+/**
+ * @brief 应用程序状态枚举
+ *
+ * 表示当前应用程序所处的工作状态，用于控制UI行为和处理逻辑。
+ * 状态之间可以相互转换，形成完整的工作流程。
+ */
 enum class State
 {
-    start = 0,
-    mask,
-    tool,
-    rect,
-    ellipse,
-    arrow,
-    number,
-    line,
-    text,
-    mosaic,
-    eraser,
-    capLong,
-    noState
+    start = 0,      ///< 初始状态，准备开始截图
+    mask,           ///< 遮罩状态，显示截图区域选择界面
+    tool,           ///< 工具选择状态，显示工具栏
+    rect,           ///< 矩形绘制状态
+    ellipse,        ///< 椭圆绘制状态
+    arrow,          ///< 箭头绘制状态
+    number,         ///< 数字标注状态
+    line,           ///< 线条绘制状态
+    text,           ///< 文本输入状态
+    mosaic,         ///< 马赛克处理状态
+    eraser,         ///< 橡皮擦状态
+    capLong,        ///< 长截图状态
+    noState         ///< 无状态，清理或重置状态
 };

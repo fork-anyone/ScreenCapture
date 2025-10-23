@@ -1,4 +1,12 @@
-﻿#include <QPainter>
+﻿/**
+ * @file ShapeMosaicLine.cpp
+ * @brief 马赛克线条图形实现文件
+ *
+ * 实现马赛克线条图形的绘制、交互控制和像素化逻辑。
+ * 提供自由曲线马赛克涂抹功能，通过缩放和重采样实现像素化效果。
+ */
+
+#include <QPainter>
 #include <QWindow>
 #include <QTime>
 
@@ -12,10 +20,20 @@ ShapeMosaicLine::ShapeMosaicLine(QObject* parent) : ShapeLineBase(parent)
 {
     createMosaicImg();
 }
+
 ShapeMosaicLine::~ShapeMosaicLine()
 {
 }
 
+/**
+ * @brief 绘制马赛克线条
+ * @param painter Qt绘图对象
+ *
+ * 根据当前状态绘制马赛克效果：
+ * - 就绪模式：显示已生成的马赛克图像
+ * - 预览模式：实时显示涂抹区域
+ * - 移动模式：显示临时马赛克效果
+ */
 void ShapeMosaicLine::paint(QPainter* painter)
 {
     if (state == ShapeState::ready) {
@@ -35,6 +53,13 @@ void ShapeMosaicLine::paint(QPainter* painter)
     }
 }
 
+/**
+ * @brief 处理鼠标按下事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 开始创建马赛克线条或进入调整模式，记录起始位置。
+ */
 bool ShapeMosaicLine::mousePress(QMouseEvent* event)
 {
     if (state == ShapeState::temp) {
@@ -60,12 +85,20 @@ bool ShapeMosaicLine::mousePress(QMouseEvent* event)
     }
     return false;
 }
+
+/**
+ * @brief 处理鼠标释放事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 完成马赛克涂抹，生成最终马赛克图像，更新控制点。
+ */
 bool ShapeMosaicLine::mouseRelease(QMouseEvent* event)
 {
     if (path.isEmpty()) {
         return false;
     }
-	auto win = (WinBase*)parent();
+    auto win = (WinBase*)parent();
     pathRect = path.boundingRect().adjusted(-strokeWidth, -strokeWidth, strokeWidth, strokeWidth);
 
     auto dpr = win->devicePixelRatio();
@@ -112,7 +145,12 @@ bool ShapeMosaicLine::mouseRelease(QMouseEvent* event)
     return true;
 }
 
-
+/**
+ * @brief 擦除路径区域
+ * @param img 目标图像指针
+ *
+ * 在目标图像上擦除当前路径区域，使用透明画笔实现擦除效果。
+ */
 void ShapeMosaicLine::erasePath(QImage* img)
 {
     QPainter p(img);
@@ -125,6 +163,14 @@ void ShapeMosaicLine::erasePath(QImage* img)
     p.drawPath(path);
 }
 
+/**
+ * @brief 创建马赛克图像
+ *
+ * 根据当前画布内容生成马赛克效果图像：
+ * 1. 先绘制当前所有图形到背景图像
+ * 2. 对背景图像进行缩放和像素化处理
+ * 3. 生成最终的马赛克效果图像
+ */
 void ShapeMosaicLine::createMosaicImg()
 {
     auto win = (WinBase*)parent();
@@ -138,8 +184,8 @@ void ShapeMosaicLine::createMosaicImg()
             }
         }
     }
-	winImg.setDevicePixelRatio(1.0);
-    QImage mosaicPixs = winImg.scaled(winImg.width() / mosaicRectSize,winImg.height() / mosaicRectSize, 
+    winImg.setDevicePixelRatio(1.0);
+    QImage mosaicPixs = winImg.scaled(winImg.width() / mosaicRectSize,winImg.height() / mosaicRectSize,
         Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     mosaicImg = winImg.copy();
     QPainter painter(&mosaicImg);
@@ -159,4 +205,3 @@ void ShapeMosaicLine::createMosaicImg()
     mosaicImg.setDevicePixelRatio(dpr);
     winImg.setDevicePixelRatio(dpr);
 }
-

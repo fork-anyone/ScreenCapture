@@ -1,4 +1,12 @@
-﻿#include <qpainter.h>
+﻿/**
+ * @file ShapeNumber.cpp
+ * @brief 数字图形实现文件
+ *
+ * 实现数字图形的绘制、交互控制和编号管理逻辑。
+ * 提供带指引线的数字标注功能，支持自动编号、方向调整和大小缩放。
+ */
+
+#include <qpainter.h>
 #include <QTransform>
 #include <numbers>
 
@@ -13,7 +21,6 @@ namespace {
     static qreal defalutR{ 18.f };
 }
 
-
 ShapeNumber::ShapeNumber(QObject* parent) : ShapeBase(parent)
 {
     auto win = (WinBase*)parent;
@@ -26,14 +33,26 @@ ShapeNumber::ShapeNumber(QObject* parent) : ShapeBase(parent)
 
 ShapeNumber::~ShapeNumber()
 {
-
 }
 
+/**
+ * @brief 重置全局数字计数器
+ * @param num 新的起始数字
+ *
+ * 静态方法，用于重置所有数字图形的编号起始值。
+ * 影响后续创建的数字图形的初始编号。
+ */
 void ShapeNumber::resetValBy(const int& num)
 {
     numVal += num;
 }
 
+/**
+ * @brief 重置数字形状
+ *
+ * 根据中心位置、半径和角度重新计算数字图形路径，
+ * 包括圆形背景和指引线箭头。
+ */
 void ShapeNumber::resetShape()
 {
     shape.clear();
@@ -51,6 +70,14 @@ void ShapeNumber::resetShape()
     arrowPos = transform.map(QPointF(r + r / 3, 0));
 }
 
+/**
+ * @brief 重置控制点
+ *
+ * 根据当前数字形状重新计算控制点位置：
+ * - 圆心位置控制点
+ * - 箭头方向控制点
+ * - 大小调整控制点
+ */
 void ShapeNumber::resetDraggers()
 {
     auto half{ draggerSize / 2 };
@@ -59,6 +86,13 @@ void ShapeNumber::resetDraggers()
     draggers[2].setRect(arrowPos.x() - half, arrowPos.y() - half, draggerSize, draggerSize);
 }
 
+/**
+ * @brief 绘制数字
+ * @param painter Qt绘图对象
+ *
+ * 绘制数字图形，包括圆形背景和数字文本显示。
+ * 根据填充模式选择边框或填充样式。
+ */
 void ShapeNumber::paint(QPainter* painter)
 {
     if (isFill) {
@@ -79,6 +113,13 @@ void ShapeNumber::paint(QPainter* painter)
     painter->setFont(font);
     painter->drawText(rect, Qt::AlignCenter, QString::number(val));
 }
+
+/**
+ * @brief 绘制控制点
+ * @param painter Qt绘图对象
+ *
+ * 绘制数字图形的控制点矩形，用于调整位置和方向。
+ */
 void ShapeNumber::paintDragger(QPainter* painter)
 {
     if (state != ShapeState::ready) return;
@@ -88,6 +129,14 @@ void ShapeNumber::paintDragger(QPainter* painter)
     painter->drawRect(draggers[1]);
     painter->drawRect(draggers[2]);
 }
+
+/**
+ * @brief 处理鼠标移动事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 检测鼠标悬停在控制点上，更新光标样式和悬停索引。
+ */
 bool ShapeNumber::mouseMove(QMouseEvent* event)
 {
     if (state != ShapeState::ready) return false;
@@ -95,21 +144,29 @@ bool ShapeNumber::mouseMove(QMouseEvent* event)
     hoverDraggerIndex = -1;
     if (draggers[0].contains(pos)) {
         hoverDraggerIndex = 8; //移动
-	}
-	else if (draggers[1].contains(pos)) {
-		hoverDraggerIndex = 0; //改变大小
-	}
+    }
+    else if(draggers[1].contains(pos)) {
+        hoverDraggerIndex = 0; //改变大小
+    }
     else if(draggers[2].contains(pos)) {
-        hoverDraggerIndex = 1; 
+        hoverDraggerIndex = 1;
     }
     auto win = (WinBase*)parent();
     if (hoverDraggerIndex > -1) {
         win->canvas->setHoverShape(this);
         win->setCursor(Qt::SizeAllCursor);
-		return true;
+        return true;
     }
     return false;
 }
+
+/**
+ * @brief 处理鼠标按下事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 开始创建数字或进入调整模式，记录起始位置。
+ */
 bool ShapeNumber::mousePress(QMouseEvent* event)
 {
     if (state == ShapeState::temp) {
@@ -132,6 +189,14 @@ bool ShapeNumber::mousePress(QMouseEvent* event)
     }
     return false;
 }
+
+/**
+ * @brief 处理鼠标释放事件
+ * @param event 鼠标事件对象
+ * @return bool 事件是否被处理
+ *
+ * 完成数字创建或调整，更新控制点和状态。
+ */
 bool ShapeNumber::mouseRelease(QMouseEvent* event)
 {
     if (shape.isEmpty()) { //鼠标按下，没有拖拽，随即释放
@@ -147,6 +212,12 @@ bool ShapeNumber::mouseRelease(QMouseEvent* event)
     return false;
 }
 
+/**
+ * @brief 处理鼠标拖拽事件
+ * @param event 鼠标事件对象
+ *
+ * 根据当前状态实时更新数字位置、大小或方向。
+ */
 void ShapeNumber::mouseDrag(QMouseEvent* event)
 {
     if (state == ShapeState::ready) {
@@ -155,7 +226,7 @@ void ShapeNumber::mouseDrag(QMouseEvent* event)
     if (state == ShapeState::sizing0) {
         QLineF line(centerPos, event->pos());
         r = line.length();
-		defalutR = r;
+        defalutR = r;
         resetShape();
     }
     else if (state == ShapeState::sizing1) {
